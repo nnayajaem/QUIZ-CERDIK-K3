@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis K3 Pemeliharaan Pembangkit</title>
+    <style>
+        :root {
+            --dark: #2c3e50;
+            --blue: #2980b9;
+            --green: #27ae60;
+            --red: #c0392b;
+            --yellow: #f1c40f;
+            --white: #ffffff;
+        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #dfe6e9; padding: 20px; }
+        .quiz-container { max-width: 750px; margin: auto; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .header { background: var(--dark); color: white; padding: 20px; text-align: center; }
+        .stats { display: flex; justify-content: space-between; padding: 10px 20px; background: #f1f2f6; font-weight: bold; }
+        .content { padding: 30px; }
+        .badge { padding: 5px 12px; border-radius: 5px; font-size: 12px; margin-bottom: 10px; display: inline-block; color: white; }
+        .easy { background: var(--green); }
+        .medium { background: var(--blue); }
+        .hard { background: var(--red); }
+        .question { font-size: 1.3rem; margin-bottom: 20px; color: var(--dark); font-weight: 600; }
+        .options { display: grid; gap: 12px; }
+        .btn-opt { padding: 15px; border: 2px solid #ddd; border-radius: 10px; background: none; cursor: pointer; text-align: left; transition: 0.3s; font-size: 1rem; }
+        .btn-opt:hover:not(:disabled) { border-color: var(--blue); background: #f0f7ff; }
+        .correct { background: var(--green) !important; color: white; border-color: var(--green) !important; }
+        .wrong { background: var(--red) !important; color: white; border-color: var(--red) !important; }
+        #feedback { margin-top: 25px; padding: 15px; border-radius: 8px; display: none; background: #f8f9fa; border-left: 6px solid var(--blue); }
+        .btn-next { width: 100%; margin-top: 20px; padding: 15px; background: var(--dark); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; display: none; }
+        .result-box { text-align: center; display: none; padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <h2 style="margin:0">K3 Pemeliharaan Pembangkit</h2>
+        </div>
+        <div class="stats">
+            <div>Soal: <span id="q-number">1</span>/5</div>
+            <div>Skor: <span id="score">0</span></div>
+        </div>
+        <div class="content">
+            <div id="level-tag"></div>
+            <div id="question" class="question"></div>
+            <div id="options-box" class="options"></div>
+            <div id="feedback"></div>
+            <button id="btn-next" class="btn-next" onclick="nextQuestion()">Lanjutkan →</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-box">
+        <h1 id="eval-title">Selesai!</h1>
+        <div style="font-size: 4rem; margin: 20px 0;" id="final-score">0</div>
+        <p id="eval-desc" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+        <button class="btn-next" style="display:block" onclick="location.reload()">Mulai Ulang Training</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            level: 'easy',
+            q: "Apa tujuan utama dari kegiatan pemeliharaan (maintenance) pada sistem pembangkitan?",
+            options: [
+                "Hanya untuk memperindah tampilan peralatan",
+                "Meningkatkan keandalan, ketersediaan, dan memperpanjang umur peralatan",
+                "Menambah kapasitas daya listrik melebihi desain awal",
+                "Menunda waktu kerja teknisi"
+            ],
+            correct: 1,
+            info: "Pemeliharaan bertujuan mencegah kerusakan, meningkatkan safety, dan mengembalikan peralatan ke kondisi layak operasi."
+        },
+        {
+            level: 'easy',
+            q: "Jenis pemeliharaan yang dilakukan secara berkala mengacu pada standar atau buku petunjuk (manual) disebut:",
+            options: [
+                "Pemeliharaan Korektif",
+                "Pemeliharaan Darurat",
+                "Pemeliharaan Preventif",
+                "Pemeliharaan Prediktif"
+            ],
+            correct: 2,
+            info: "Preventif adalah pemeliharaan untuk mencegah kerusakan tiba-tiba, dilakukan secara berkala (Time Based)."
+        },
+        {
+            level: 'medium',
+            q: "Dalam mekanisme pemeliharaan (POAC), kegiatan mengkoordinasi pelaksanaan, menyiapkan material, dan SDM masuk dalam tahap:",
+            options: [
+                "Planning (Perencanaan)",
+                "Organizing (Pengorganisasian)",
+                "Actuating (Pelaksanaan)",
+                "Controlling (Pengawasan)"
+            ],
+            correct: 1,
+            info: "Organizing meliputi koordinasi pelaksanaan, penyiapan material, administrasi, dan SDM."
+        },
+        {
+            level: 'hard',
+            q: "Pada pengukuran perbandingan belitan transformator, berapakah batas toleransi yang diizinkan?",
+            options: [
+                "0,5% dari rasio tegangan",
+                "1,0% dari rasio tegangan",
+                "2,5% dari rasio tegangan",
+                "5,0% dari rasio tegangan"
+            ],
+            correct: 0,
+            info: "Toleransi yang diijinkan adalah 0,5% dari rasio tegangan atau 1/10 dari persentase impedansi pada tapping nominal."
+        },
+        {
+            level: 'hard',
+            q: "Apa tujuan utama dari pengujian tahanan isolasi pada belitan transformator?",
+            options: [
+                "Mengukur berat jenis oli",
+                "Mendeteksi adanya kontaminasi air atau kerusakan isolasi padat",
+                "Mengetahui warna fisik belitan",
+                "Mengukur kecepatan putar kipas pendingin"
+            ],
+            correct: 1,
+            info: "Tahanan isolasi diuji untuk mendeteksi kontaminasi (seperti air) atau kerusakan pada sistem isolasi padat/cair."
+        }
+    ];
+
+    let currentIdx = 0;
+    let totalScore = 0;
+
+    function renderQuestion() {
+        const data = quizData[currentIdx];
+        document.getElementById('q-number').innerText = currentIdx + 1;
+        document.getElementById('level-tag').innerHTML = `<span class="badge ${data.level}">${data.level}</span>`;
+        document.getElementById('question').innerText = data.q;
+        
+        const box = document.getElementById('options-box');
+        box.innerHTML = '';
+        data.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-opt';
+            btn.innerText = opt;
+            btn.onclick = () => selectAnswer(i);
+            box.appendChild(btn);
+        });
+
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('btn-next').style.display = 'none';
+    }
+
+    function selectAnswer(i) {
+        const data = quizData[currentIdx];
+        const btns = document.querySelectorAll('.btn-opt');
+        btns.forEach(b => b.disabled = true);
+
+        if(i === data.correct) {
+            btns[i].classList.add('correct');
+            let point = data.level === 'easy' ? 10 : (data.level === 'medium' ? 20 : 30);
+            totalScore += point;
+            document.getElementById('score').innerText = totalScore;
+        } else {
+            btns[i].classList.add('wrong');
+            btns[data.correct].classList.add('correct');
+        }
+
+        const feed = document.getElementById('feedback');
+        feed.innerHTML = `<strong>Penjelasan:</strong> ${data.info}`;
+        feed.style.display = 'block';
+        document.getElementById('btn-next').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if(currentIdx < quizData.length) {
+            renderQuestion();
+        } else {
+            showFinal();
+        }
+    }
+
+    function showFinal() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = totalScore;
+
+        let title = "";
+        let desc = "";
+        if(totalScore >= 80) {
+            title = "AHLI PEMELIHARAAN";
+            desc = "Luar biasa! Anda memahami parameter teknis dan prosedur K3 Pembangkit dengan sangat baik.";
+        } else if(totalScore >= 40) {
+            title = "TEKNISI TERAMPIL";
+            desc = "Bagus, Anda paham dasar-dasar pemeliharaan. Pelajari kembali detail toleransi pengujian (TTR/Isolasi).";
+        } else {
+            title = "PERLU BELAJAR LAGI";
+            desc = "Pahami kembali jenis-jenis pemeliharaan dan aspek teknis pengujian peralatan sebelum turun ke lapangan.";
+        }
+        document.getElementById('eval-title').innerText = title;
+        document.getElementById('eval-desc').innerText = desc;
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>
